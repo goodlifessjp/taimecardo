@@ -1,0 +1,53 @@
+generator client { provider = "prisma-client-js" }
+datasource db { provider = "sqlite" url = env("DATABASE_URL") }
+
+enum Role { ADMIN EMPLOYEE }
+enum EmploymentType { FULL_TIME PART_TIME ARBEIT }
+
+model User {
+  id String @id @default(cuid())
+  email String @unique
+  passwordHash String
+  role Role
+  employeeId String? @unique
+  employee Employee? @relation(fields: [employeeId], references: [id])
+}
+
+model Employee {
+  id String @id @default(cuid())
+  name String
+  employeeNumber String @unique
+  email String @unique
+  employmentType EmploymentType
+  baseSalary Int?
+  hourlyWage Int?
+  transportationAllowance Int @default(0)
+  positionAllowance Int @default(0)
+  otherAllowance Int @default(0)
+  hireDate DateTime
+  resignationDate DateTime?
+  dependents Int @default(0)
+  withholdingType String
+  hasSocialInsurance Boolean @default(false)
+  hasEmploymentInsurance Boolean @default(false)
+  closingDay Int @default(31)
+  paymentDay Int @default(25)
+  isActive Boolean @default(true)
+  user User?
+  attendanceRecords AttendanceRecord[]
+}
+
+model AttendanceRecord {
+  id String @id @default(cuid())
+  employeeId String
+  workDate DateTime
+  clockIn DateTime?
+  clockOut DateTime?
+  breakStart DateTime?
+  breakEnd DateTime?
+  note String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  employee Employee @relation(fields:[employeeId], references:[id])
+  @@unique([employeeId, workDate])
+}
